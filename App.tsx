@@ -1,39 +1,75 @@
-import { StatusBar } from "expo-status-bar";
-import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
-import { useState, useEffect } from "react";
+import { StatusBar } from 'expo-status-bar';
+import { StyleSheet, Text, View, Image, ScrollView, FlatList, ActivityIndicator} from 'react-native';
+import { useState, useEffect } from 'react';
+import { URL } from './constants';
+import type { Book } from './types/book';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { BookListItem } from './components/BookListItem';
 
 export default function App() {
-  // div , span
-  // View => div
-  // Text => span
-  const [counter, setCounter] = useState(0);
+  const [books, setBooks] = useState<Book[]>([]);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
 
-  //  Event loop
+  const fetchBooks = async () => {
+
+    if(loading || !hasMore){return;}
+
+    setLoading(true);
+    try{
+      const response = await fetch(URL + 'api/books?page='+page+'&limit=10');
+      const data = await response.json();
+      setBooks(prevData => [...prevData, ...data]);
+      setPage(prevPage => prevPage + 1); 
+
+      if(data.length === 0){
+        setHasMore(false);
+      }
+    }catch(error){
+      console.error(error);
+    }finally{
+      setLoading(false);
+    }
+    
+  }
+
 
   useEffect(() => {
-    const id = setInterval(() => {
-      setCounter((prevCounter) => prevCounter + 1);
-    }, 1000);
-    return () => {
-      clearInterval(id);
-    };
-  }, []);
+      fetchBooks();
+  }, [])
 
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app! Gabriel Ernesto</Text>
+    <SafeAreaView style={styles.container}>
+      <Text>Book List</Text>
       <StatusBar style="auto" />
-      <Text>{counter}</Text>
-      <TouchableOpacity
-        onPress={() => {
-          setCounter((prevCounter) => prevCounter + 1);
+
+      <FlatList
+        data={books}// [item, item, item ]
+        //render Props
+        renderItem={({item})=>{
+          const {
+              coverImage,
+              title,
+              author,
+              averageRating,
+              _id,
+              isbn
+          } = item;
+          return <BookListItem coverImage={coverImage} title={title} author={author} averageRating={averageRating}/>
+          //return <BookListItem {...item}/>
         }}
-      >
-        <View style={styles.button}>
-          <Text>Add +</Text>
-        </View>
-      </TouchableOpacity>
-    </View>
+        keyExtractor={(item, index) => `${item._id}-${index}`}
+        onEndReached={fetchBooks}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={()=>{
+          if(loading ){
+            return <ActivityIndicator size={'large'} />
+          }
+        }}
+        />      
+      
+    </SafeAreaView>
   );
 }
 
@@ -42,11 +78,23 @@ const styles = StyleSheet.create({
     flex: 1,
     // flexDirection: column
     // backgroundColor
-    alignItems: "center",
+    alignItems: 'center',
     // align-items
-    justifyContent: "center",
+    justifyContent: 'center',
+    paddingTop: 10
   },
   button: {
-    backgroundColor: "blue",
+    backgroundColor: 'blue',
   },
+  listContainer: {
+    paddingTop: 30
+  },
+  textContainer: {
+    marginLeft: 10,
+    flexDirection: 'column'
+  },
+  listItem: {
+    marginTop: 10,
+    flexDirection: 'row'
+  }
 });
