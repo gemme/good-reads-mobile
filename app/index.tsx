@@ -1,7 +1,5 @@
 import { StyleSheet } from 'react-native';
-
 import { SafeAreaView } from 'react-native-safe-area-context';
-
 import { BookList } from '../components/BookList';
 
 export default function App() {
