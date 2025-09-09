@@ -20,7 +20,7 @@ export function ThemeProvider({
   children: React.ReactNode;
   defaultTheme?: 'light' | 'dark' | 'system';
 }) {
-  const systemColorScheme = (useNativeColorScheme() as ThemeType) || 'light';
+  const systemColorScheme = (useNativeColorScheme() as ThemeType) || 'dark';
   const [theme, setTheme] = useState<ThemeType>(
     defaultTheme === 'system' ? systemColorScheme : (defaultTheme as ThemeType),
   );

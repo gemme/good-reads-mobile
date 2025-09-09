@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet } from 'react-native';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from './ui/separator';
+import { Rating } from './Rating';
 
 interface BookReviewListItemProps {
   userName: string;
@@ -22,7 +23,9 @@ export const BookReviewListItem = ({
           <AvatarFallback>JS</AvatarFallback>
         </Avatar>
         <Text> {userName}</Text>
-        <Text> rated it {rating} stars</Text>
+        <Text> rated it </Text>
+        <Rating rating={rating} />
+        <Text> stars</Text>
       </View>
 
       <Text style={styles.reviewComment}>{comment}</Text>

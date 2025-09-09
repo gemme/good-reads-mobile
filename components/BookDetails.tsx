@@ -8,8 +8,8 @@ import {
   CarouselItem,
 } from '@/components/ui/carousel';
 import { Button } from '@/components/ui/button';
-import { useRouter, Link } from 'expo-router';
-import { AddReviewModal } from './AddReviewModal';
+import { useRouter } from 'expo-router';
+import { AddBookReviewModal } from './AddBookReviewModal';
 
 interface BookDetailsProps {
   _id: string;
@@ -19,6 +19,7 @@ export const BookDetails: React.FC<BookDetailsProps> = ({ _id }) => {
   const [book, setBook] = useState<Book>({} as Book);
   const [loadingImage, setLoadingImage] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     async function fetchBookById() {
@@ -41,7 +42,7 @@ export const BookDetails: React.FC<BookDetailsProps> = ({ _id }) => {
       <Carousel
         indicatorStyle="dots"
         showControls={false}
-        showIndicators={false}
+        //showIndicators={false}
       >
         <CarouselContent>
           <CarouselItem className="px-4">
@@ -83,18 +84,17 @@ export const BookDetails: React.FC<BookDetailsProps> = ({ _id }) => {
           className="mt-4"
           variant="outline"
           onPress={() => {
-            console.log('Add Review button pressed');
             setModalVisible(true);
           }}
         >
           <Text>Add Review</Text>
         </Button>
+        <AddBookReviewModal
+          bookId={_id}
+          modalVisible={modalVisible}
+          setModalVisible={setModalVisible}
+        />
       </View>
-      <AddReviewModal
-        bookId={_id}
-        setVisible={setModalVisible}
-        visible={modalVisible}
-      />
     </View>
   );
 };

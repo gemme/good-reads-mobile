@@ -1,5 +1,11 @@
 import { useState, useEffect } from 'react';
-import { View, Text, FlatList, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  FlatList,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native';
 import { BookListItem } from './BookListItem';
 import { useRouter } from 'expo-router';
 import type { Book } from '../types/book';
@@ -7,6 +13,8 @@ import { URL } from '../constants';
 import { Button } from '@/components/ui/button';
 import { ListSkeleton } from './ListSkeleton';
 import { Input } from '@/components/ui/input';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Feather } from '@expo/vector-icons';
 
 interface BookListProps {
   // No props needed for now
@@ -19,6 +27,7 @@ export const BookList: React.FC<BookListProps> = () => {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const router = useRouter();
+  const [error, setError] = useState('');
 
   const fetchInitialBooks = async () => {
     try {
@@ -26,10 +35,14 @@ export const BookList: React.FC<BookListProps> = () => {
       await new Promise((resolve) => setTimeout(resolve, 500));
       const response = await fetch(URL + 'api/books?page=1&limit=5');
       const data = await response.json();
+      //throw new Error('something happened');
+
       setBooks(data);
       setPage(2);
     } catch (error) {
+      console.log('hay un error');
       console.error(error);
+      setError('Error in the book request');
     } finally {
       setLoading(false);
     }
@@ -42,7 +55,7 @@ export const BookList: React.FC<BookListProps> = () => {
 
     try {
       setIsLoadingMore(true);
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      //await new Promise((resolve) => setTimeout(resolve, 1000));
 
       const response = await fetch(
         URL + 'api/books/?page=' + page + '&limit=5',
@@ -57,6 +70,9 @@ export const BookList: React.FC<BookListProps> = () => {
       }
     } catch (error) {
       console.error(error);
+      if (error as Error) {
+        setError((error as Error).message);
+      }
     } finally {
       setIsLoadingMore(false);
     }
@@ -64,6 +80,7 @@ export const BookList: React.FC<BookListProps> = () => {
 
   useEffect(() => {
     fetchInitialBooks();
+    // mounting phase
   }, []);
 
   const renderItem = ({ item }: { item: Book }) => {
@@ -93,29 +110,42 @@ export const BookList: React.FC<BookListProps> = () => {
 
   return (
     <View>
-      <FlatList
-        data={loading ? Array(5).fill({}) : books} // [item, item, item ]
-        //render Props
-        renderItem={renderItem}
-        keyExtractor={(item, index) =>
-          loading ? `skeleton-${index}` : item._id + '-' + index
-        }
-        onEndReached={fetchMoreBooks}
-        onEndReachedThreshold={0.5}
-        ListFooterComponent={() => {
-          if (isLoadingMore) {
-            return (
-              <>
-                {Array(5)
-                  .fill({})
-                  .map((_, index) => (
-                    <ListSkeleton key={index} />
-                  ))}
-              </>
-            );
+      {error ? (
+        <Alert
+          variant="destructive"
+          icon={<Feather name="alert-circle" size={24} color="#ef4444" />}
+          className="mb-4"
+        >
+          <AlertTitle>Error</AlertTitle>
+          <AlertDescription>
+            There was a problem with your request.
+          </AlertDescription>
+        </Alert>
+      ) : (
+        <FlatList
+          data={books} // [item, item, item ]
+          //render Props
+          renderItem={renderItem}
+          keyExtractor={(item, index) =>
+            loading ? `skeleton-${index}` : item._id + '-' + index
           }
-        }}
-      />
+          onEndReached={() => {
+            if (!hasMore) {
+              return;
+            }
+            fetchMoreBooks();
+          }}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={() => {
+            if (isLoadingMore) {
+              return <ActivityIndicator size={'small'} />;
+            }
+          }}
+          ListEmptyComponent={() => <Text>No data</Text>}
+          onRefresh={() => fetchInitialBooks()}
+          refreshing={loading}
+        />
+      )}
     </View>
   );
 };

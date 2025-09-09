@@ -40,14 +40,6 @@ export const BookListItem: React.FC<BookListItemProps> = ({
                 console.log('onLoadEnd');
                 setLoadingImage(false);
               }}
-              onLoad={() => {
-                console.log('onLoad');
-                setLoadingImage(false);
-              }}
-              onError={() => {
-                console.log('onError');
-                setLoadingImage(false);
-              }}
               onPartialLoad={() => {
                 console.log('onPartialLoad');
                 setLoadingImage(false);

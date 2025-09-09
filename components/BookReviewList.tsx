@@ -75,7 +75,12 @@ export const BookReviewList: React.FC<BookReviewListProps> = ({ bookId }) => {
         );
       }}
       keyExtractor={(item) => item._id}
-      onEndReached={fetchMoreBookReviews}
+      onEndReached={() => {
+        if (!hasMore) {
+          return;
+        }
+        fetchMoreBookReviews();
+      }}
       onEndReachedThreshold={0.5}
       ListFooterComponent={
         isLoadingMore ? <ActivityIndicator size="small" /> : null
