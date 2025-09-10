@@ -19,7 +19,7 @@ export const BookReviewList: React.FC<BookReviewListProps> = ({ bookId }) => {
     try {
       setLoading(true);
       const response = await fetch(
-        URL + 'api/reviews/book/' + bookId + '?page=1&limit=10',
+        '/api/reviews/book/' + bookId + '?page=1&limit=10',
       );
       const data = await response.json();
       console.log(data);
@@ -41,7 +41,7 @@ export const BookReviewList: React.FC<BookReviewListProps> = ({ bookId }) => {
       }
       setIsLoadingMore(true);
       const response = await fetch(
-        URL + 'api/reviews/book/' + bookId + '?page=' + page + '&limit=10',
+        '/api/reviews/book/' + bookId + '?page=' + page + '&limit=10',
       );
       const data = await response.json();
       console.log(data);

@@ -24,7 +24,7 @@ export const BookDetails: React.FC<BookDetailsProps> = ({ _id }) => {
   useEffect(() => {
     async function fetchBookById() {
       try {
-        const response = await fetch(URL + 'api/books/' + _id);
+        const response = await fetch('/api/books/' + _id);
         const data = await response.json();
         console.log(data);
         setBook(data);

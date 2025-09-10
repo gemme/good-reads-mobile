@@ -9,10 +9,7 @@ import {
 import { BookListItem } from './BookListItem';
 import { useRouter } from 'expo-router';
 import type { Book } from '../types/book';
-import { URL } from '../constants';
-import { Button } from '@/components/ui/button';
 import { ListSkeleton } from './ListSkeleton';
-import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Feather } from '@expo/vector-icons';
 
@@ -33,7 +30,7 @@ export const BookList: React.FC<BookListProps> = () => {
     try {
       setLoading(true);
       await new Promise((resolve) => setTimeout(resolve, 500));
-      const response = await fetch(URL + 'api/books?page=1&limit=5');
+      const response = await fetch('/api/books?page=1&limit=5');
       const data = await response.json();
       //throw new Error('something happened');
 
@@ -56,10 +53,8 @@ export const BookList: React.FC<BookListProps> = () => {
     try {
       setIsLoadingMore(true);
       //await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      const response = await fetch(
-        URL + 'api/books/?page=' + page + '&limit=5',
-      );
+      console.log('/api/books/?page=' + page + '&limit=5');
+      const response = await fetch('/api/books/?page=' + page + '&limit=5');
       const data = await response.json();
 
       setBooks((prevData) => [...prevData, ...data]);

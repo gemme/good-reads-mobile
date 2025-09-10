@@ -5,6 +5,7 @@ import { TextArea } from './ui/textarea';
 import { useState } from 'react';
 import { URL } from '@/constants';
 import { Rating } from './Rating';
+import { useSession } from '@/providers/AuthContext';
 
 type AddBookReviewModalProps = {
   bookId: string;
@@ -29,16 +30,16 @@ export const AddBookReviewModal: React.FC<AddBookReviewModalProps> = ({
   const [title, setTitle] = useState('');
   const [comment, setComment] = useState('');
   const [rating, setRating] = useState(0);
+  const { session } = useSession();
   const characterLimit = 200;
 
   const addReview = async () => {
     try {
-      const response = await fetch(URL + 'api/reviews', {
+      const response = await fetch('/api/reviews', {
         method: 'POST',
         headers: {
-          Authorization:
-            'Bearer ' +
-            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6Im1hbnVlbEBnbWFpbC5jb20iLCJzdWIiOiI2OGJhM2Y1NmFlOTgxYzgwZDA2ZGE0MDMiLCJpYXQiOjE3NTczODMwNzAsImV4cCI6MTc1NzQ2OTQ3MH0.5nw2yOXFgddBAEzbrkh55Rtc9B26ST11tIPkoL7Bitw',
+          Authorization: 'Bearer ' + session['access_token'],
+
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
