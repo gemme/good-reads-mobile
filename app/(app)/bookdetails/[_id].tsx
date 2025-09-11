@@ -1,7 +1,7 @@
 import { View, Text } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { BookDetails } from '../../components/BookDetails';
-import { BookReviewList } from '../../components/BookReviewList';
+import { BookDetails } from '@/components/BookDetails';
+import { BookReviewList } from '@/components/BookReviewList';
 
 export default function BookDetailsScreen() {
   const { _id } = useLocalSearchParams<{ _id: string }>();
